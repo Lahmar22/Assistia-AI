@@ -36,13 +36,13 @@ def prepare_data(random_state=42):
     return final_dataset
 
 
-final_dataset = prepare_data()
+# final_dataset = prepare_data()
 
-print(final_dataset)
+# print(final_dataset)
 
-print("Train :", len(final_dataset["train"]))
-print("Validation :", len(final_dataset["validation"]))
-print("Test :", len(final_dataset["test"]))
+# print("Train :", len(final_dataset["train"]))
+# print("Validation :", len(final_dataset["validation"]))
+# print("Test :", len(final_dataset["test"]))
 
 
 # Train : 21497

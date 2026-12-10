@@ -5,7 +5,7 @@ from load_data import load_data
 import pandas as pd
 from datasets import Dataset, DatasetDict
 
-MODEL_NAME = "Qwen/Qwen2.5-0.5B-Instruct"
+MODEL_NAME = "Qwen/Qwen2.5-1.5B-Instruct"
 tokenizer = AutoTokenizer.from_pretrained(MODEL_NAME)
 
 def clean_text(text):
