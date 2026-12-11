@@ -28,8 +28,8 @@ def configure_qlora_training(output_dir="./qlora_finetuned_model"):
     return SFTConfig(
         output_dir=output_dir,
         num_train_epochs=10,
-        per_device_train_batch_size=4,
-        per_device_eval_batch_size=4,
+        per_device_train_batch_size=16,
+        per_device_eval_batch_size=16,
         gradient_accumulation_steps=4,
         learning_rate=4e-4,
         weight_decay=0.01,
