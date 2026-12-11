@@ -4,8 +4,8 @@ from transformers import AutoTokenizer
 from load_data import load_data
 import pandas as pd
 from datasets import Dataset, DatasetDict
+from model_settings import MODEL_NAME
 
-MODEL_NAME = "Qwen/Qwen2.5-1.5B-Instruct"
 tokenizer = AutoTokenizer.from_pretrained(MODEL_NAME)
 
 def clean_text(text):

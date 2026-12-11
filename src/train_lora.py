@@ -19,12 +19,12 @@ def train_lora():
 
     sft_config = SFTConfig(
         output_dir="./lora_finetuned_model",
-        num_train_epochs=3,
-        per_device_train_batch_size=2,
-        per_device_eval_batch_size=2,
+        num_train_epochs=10,
+        per_device_train_batch_size=4,
+        per_device_eval_batch_size=4,
         gradient_accumulation_steps=4,
 
-        learning_rate=5e-5,
+        learning_rate=4e-4,
         weight_decay=0.01,
 
         max_length=512,
@@ -45,7 +45,8 @@ def train_lora():
         logging_steps=100,
         report_to="none",
 
-        fp16=True,
+        bf16=True,
+        fp16=False,
         gradient_checkpointing=True
     )
 

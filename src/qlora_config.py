@@ -1,34 +1,71 @@
-from peft import prepare_model_for_kbit_training
 import torch
+from peft import prepare_model_for_kbit_training
 from transformers import (
     AutoModelForCausalLM,
-    BitsAndBytesConfig
+    BitsAndBytesConfig,
 )
-from preprocessing import MODEL_NAME
+from trl import SFTConfig
+from model_settings import MODEL_NAME
 
 
-def configure_Qlora():
-    bnb_config = BitsAndBytesConfig(
+def get_compute_dtype():
+    if torch.cuda.is_available() and torch.cuda.is_bf16_supported():
+        return torch.bfloat16
+    return torch.float16
+
+
+def configure_qlora():
+    return BitsAndBytesConfig(
         load_in_4bit=True,
         bnb_4bit_quant_type="nf4",
-        bnb_4bit_compute_dtype=torch.float16,
-        bnb_4bit_use_double_quant=True
+        bnb_4bit_compute_dtype=get_compute_dtype(),
+        bnb_4bit_use_double_quant=True,
     )
 
-    return bnb_config
+
+def configure_qlora_training(output_dir="./qlora_finetuned_model"):
+    compute_dtype = get_compute_dtype()
+    return SFTConfig(
+        output_dir=output_dir,
+        num_train_epochs=10,
+        per_device_train_batch_size=4,
+        per_device_eval_batch_size=4,
+        gradient_accumulation_steps=4,
+        learning_rate=4e-4,
+        weight_decay=0.01,
+        fp16=compute_dtype == torch.float16,
+        bf16=compute_dtype == torch.bfloat16,
+        optim="paged_adamw_8bit",
+        logging_steps=20,
+        eval_strategy="epoch",
+        save_strategy="epoch",
+        save_total_limit=2,
+        load_best_model_at_end=True,
+        metric_for_best_model="eval_loss",
+        greater_is_better=False,
+        activation_checkpointing=True,
+        activation_checkpointing_kwargs={"use_reentrant": False},
+        report_to="none",
+        dataset_text_field="formatted_conversation",
+        max_length=512,
+        packing=True,
+    )
+
 
 def load_model():
-    bnb_config = configure_Qlora()
+    if not torch.cuda.is_available():
+        raise RuntimeError("QLoRA training requires a CUDA-capable GPU.")
+
+    compute_dtype = get_compute_dtype()
     model = AutoModelForCausalLM.from_pretrained(
         MODEL_NAME,
-        quantization_config=bnb_config,
+        quantization_config=configure_qlora(),
+        torch_dtype=compute_dtype,
         device_map="auto",
-        use_kernels=False
     )
-    return model
+    model.config.use_cache = False
 
-# model = load_model()
-# model = prepare_model_for_kbit_training(model)
-
-# print("Modèle chargé en 4-bit !")
-# print("GPU:", torch.cuda.get_device_name(0))
+    return prepare_model_for_kbit_training(
+        model,
+        use_gradient_checkpointing=False,
+    )
