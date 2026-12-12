@@ -1,3 +1,7 @@
 .venv
 __pycache__
 
+models/
+lora_finetuned_model/
+
+qlora_finetuned_model/
